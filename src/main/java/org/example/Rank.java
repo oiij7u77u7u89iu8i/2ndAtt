@@ -25,6 +25,14 @@ public enum Rank {
         return value;
     }
 
+    /**
+     * Возвращает константу ранга {@link Rank}, соответствующую указанному числовому значению.
+     *
+     * @param i числовое значение старшинства ранга
+     * @return соответствующий ранг {@link Rank}
+     * @throws IllegalArgumentException если ранг с таким числовым значением не существует
+     */
+
     public static Rank rankByValue(int i){
         for (Rank r:Rank.values()) {
             if (r.getValue() == i) {
