@@ -50,6 +50,23 @@ public class HeartsGame {
         eventLog.add(new GameEvent(EventType.ROUND_STARTED, -1, null, "Start round #" + roundNumber));
     }
 
+
+
+
+    /**
+     * Регистрирует выбор трёх карт для передачи от указанного игрока в фазе обмена.
+     * Когда все четыре игрока сделают свой выбор, карты передаются по кругу со сдвигом
+     * в зависимости от номера раунда, определяется обладатель двойки треф, и игра
+     * переходит в фазу розыгрыша ({@link GamePhase#PLAYING}).
+     *
+     * @param playerIndex индекс игрока (от 0 до 3), передающего карты
+     * @param cardsToPass список из трёх уникальных карт из руки игрока
+     * @return неизменяемый список новых игровых событий, возникших в результате этого действия
+     * @throws IndexOutOfBoundsException если индекс игрока выходит за пределы диапазона [0, 3]
+     * @throws IllegalStateException     если текущая фаза не {@link GamePhase#PASSING} или игрок уже передал карты
+     * @throws IllegalArgumentException  если передано не 3 карты, среди них есть дубликаты или у игрока нет этих карт
+     */
+
     public List<GameEvent> passCards(int playerIndex, List<Card> cardsToPass) {
         if (playerIndex < 0 || playerIndex >= PLAYERCOUNT) {
             throw new IndexOutOfBoundsException("Invalid player index: " + playerIndex);
@@ -103,6 +120,22 @@ public class HeartsGame {
         return List.copyOf(eventLog.subList(eventsStart, eventLog.size()));
     }
 
+
+
+
+    /**
+     * Выполняет ход указанного игрока выбранной картой в фазе розыгрыша.
+     * Проверяет соблюдение правил хода, фиксирует «пробой червей», собирает взятку
+     * при наличии четырёх карт на столе и при необходимости завершает раунд или партию.
+     *
+     * @param playerIndex индекс игрока (от 0 до 3), совершающего ход
+     * @param card        карта, которой игрок хочет походить
+     * @return неизменяемый список новых игровых событий, произошедших во время хода
+     * @throws IndexOutOfBoundsException если индекс игрока выходит за пределы диапазона [0, 3]
+     * @throws IllegalStateException     если текущая фаза не {@link GamePhase#PLAYING} или сейчас ход другого игрока
+     * @throws IllegalArgumentException  если у игрока нет указанной карты или ход нарушает правила игры
+     */
+
     public List<GameEvent> playCard(int playerIndex, Card card) {
         if (playerIndex < 0 || playerIndex >= PLAYERCOUNT) {
             throw new IndexOutOfBoundsException("Invalid player index: " + playerIndex);
@@ -125,8 +158,9 @@ public class HeartsGame {
         player.removeCard(card);
         currentTrickCards.add(card);
 
-        if (card.suit() == Suit.HEARTS) {
+        if (card.suit() == Suit.HEARTS && Suit.HEARTS != currentTrickCards.getFirst().suit()) {
             heartsBroken = true;
+            eventLog.add(new GameEvent(EventType.HEARTS_BROKEN, playerIndex, card, "Hearts are broken!"));
         }
 
         eventLog.add(new GameEvent(EventType.CARD_PLAYED, playerIndex, card,
@@ -140,6 +174,9 @@ public class HeartsGame {
 
         return List.copyOf(eventLog.subList(eventsStart, eventLog.size()));
     }
+
+
+
 
     private void validateMove(Player player, Card card) {
         Card twoOfClubs = new Card(Suit.CLUBS, Rank.TWO);
@@ -246,6 +283,17 @@ public class HeartsGame {
                 || (card.suit() == Suit.SPADES && card.rank() == Rank.QUEEN);
     }
 
+
+    /**
+     * Возвращает список допустимых карт из руки игрока, которыми разрешено походить в текущий момент.
+     * Если сейчас не фаза розыгрыша или не очередь этого игрока, возвращается пустой список.
+     *
+     * @param playerIndex индекс игрока (от 0 до 3)
+     * @return список карт, разрешённых для текущего хода по правилам «Червей»
+     * @throws IndexOutOfBoundsException если индекс игрока выходит за пределы диапазона [0, 3]
+     */
+
+
     public List<Card> getValidMoves(int playerIndex) {
         if (playerIndex < 0 || playerIndex >= PLAYERCOUNT) {
             throw new IndexOutOfBoundsException("Invalid player index: " + playerIndex);
@@ -276,13 +324,13 @@ public class HeartsGame {
     public int getRoundNumber() {
         return roundNumber;
     }
-    public List getPlayers() {
+    public List<Player> getPlayers() {
         return List.copyOf(players);
     }
-    public List getCurrentTrickCards() {
+    public List<Card> getCurrentTrickCards() {
         return List.copyOf(currentTrickCards);
     }
-    public List getEventLog() {
+    public List<GameEvent> getEventLog() {
         return List.copyOf(eventLog);
     }
 }

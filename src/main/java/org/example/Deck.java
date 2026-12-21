@@ -14,13 +14,33 @@ public class Deck{
             }
         }
     }
+    /**
+     * Возвращает текущее количество оставшихся карт в колоде.
+     *
+     * @return количество карт в колоде
+     */
 
     public int getSize(){
         return cardList.size();
     }
+
+
+    /**
+     * Проверяет, пуста ли колода.
+     *
+     * @return {@code true}, если в колоде не осталось ни одной карты, иначе {@code false}
+     */
+
     public boolean isEmpty(){
         return getSize() == 0;
     }
+
+    /**
+     * Извлекает и возвращает верхнюю карту из колоды.
+     *
+     * @return верхняя карта {@link Card} из колоды
+     * @throws NoSuchElementException если колода пуста
+     */
 
     public void shuffle(Random seed){
         Collections.shuffle(cardList, seed);
