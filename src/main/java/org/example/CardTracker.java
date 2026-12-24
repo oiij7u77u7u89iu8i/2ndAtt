@@ -18,7 +18,7 @@ public class CardTracker {
             }
         }
         lastProcessedEventIndex = log.size();
-        playedCardsInRound.addAll(game.getCurrentTrickCards().values());
+        playedCardsInRound.addAll(game.getCurrentTrickCards());
     }
 
     public boolean isQueenOfSpadesOut() {
